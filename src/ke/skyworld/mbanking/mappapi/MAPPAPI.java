@@ -207,7 +207,7 @@ public class MAPPAPI {
             }.getClass().getEnclosingMethod().getName() + "()");
 
             XPath configXPath = XPathFactory.newInstance().newXPath();
-
+            System.out.println("userlogin 1");
             //Request
             String strUsername = theMAPPRequest.getUsername();
             String strPassword = theMAPPRequest.getPassword();
@@ -215,15 +215,17 @@ public class MAPPAPI {
             String strMessagesVersion = theMAPPRequest.getMessagesVersion();
             String strAppID = theMAPPRequest.getAppID();
 
+            System.out.println("userlogin 2");
             //System.out.println(strAppID);
             Node ndRequestMSG = theMAPPRequest.getMSG();
             printXmlFromNode(ndRequestMSG);
 
+            System.out.println("userlogin 3");
             String strNotificationID = configXPath.evaluate("NOTIFICATION_ID", ndRequestMSG).trim();
             if (theOTPType == MAPPAPIConstants.OTP_TYPE.TRANSACTIONAL) {
                 strPassword = configXPath.evaluate("PASSWORD", ndRequestMSG).trim();
             }
-
+            System.out.println("userlogin 4");
             boolean blOTPVerificationRequired = checkOTPRequirement(theMAPPRequest, MAPPAPIConstants.OTP_CHECK_STAGE.GENERATION).isEnabled();
 
             DocumentBuilderFactory docFactory = DocumentBuilderFactory.newInstance();
@@ -241,11 +243,12 @@ public class MAPPAPI {
             MAPPConstants.ResponseAction enResponseAction;
             MAPPConstants.ResponseStatus enResponseStatus;
 
+            System.out.println("userlogin 5");
             boolean isUSSD = false;
             String strLoginStatus = "ERROR";
             String strLoginAttemptMessage = "Sorry, this service is not available at the moment. Please try again later. If the problem persist kindly contact us for assistance.";
 
-
+            System.out.println("userlogin 6");
             Element elData = doc.createElement("DATA");
 
             //2. CHECK IF MOBILE BANKING APP IS LATEST VERSION  -- start
@@ -254,12 +257,14 @@ public class MAPPAPI {
 
 //            String strCorrectMAPPVersion = XmlUtils.getTagValue(docSettingsXML, "/MBANKING_SERVICES/@MAPP_VERSION");
             String strCorrectMAPPVersion = "1512352";
+            System.out.println("userlogin 7");
 
             if (!strMAPPVersionFromUser.matches("\\d+")) {
                 strMAPPVersionFromUser = "0";
             }
 
             int intMAPPVersionFromUser;
+            System.out.println("userlogin 8");
 
             try {
                 intMAPPVersionFromUser = Integer.parseInt(strMAPPVersionFromUser);
@@ -267,6 +272,7 @@ public class MAPPAPI {
                 intMAPPVersionFromUser = 0;
             }
 
+            System.out.println("userlogin 9");
             if (intMAPPVersionFromUser < Integer.parseInt(strCorrectMAPPVersion)) {
 
                 strTitle = AppConstants.strMobileBankingName + " Update";
@@ -281,9 +287,12 @@ public class MAPPAPI {
                 return setMAPPResponse(ndResponseMSG, theMAPPRequest);
             }
             //2. CHECK IF MOBILE BANKING APP IS LATEST VERSION  -- end
+            System.out.println("userlogin 10");
 
             HashMap<String,String> hmLoginRVal = CBSAPI.userLogin(getTraceID(theMAPPRequest), "MSISDN", strUsername, strPassword,"APP_ID", strAppID);
 
+            System.out.println("hmLoginRVal:"+hmLoginRVal);
+            System.out.println("userlogin 11!");
             if (!hmLoginRVal.isEmpty()) {
                 strLoginStatus = hmLoginRVal.get("login_status");
                 strDbLoginActionValidDate = hmLoginRVal.get("auth_action_valid_date");
@@ -391,6 +400,7 @@ public class MAPPAPI {
                 }
             }
 
+            System.out.println("userlogin 12");
 //            Element elData = doc.createElement("DATA");
 
             boolean blLoginSuccessful = false;
@@ -534,6 +544,8 @@ public class MAPPAPI {
                 }
             }
 
+            System.out.println("userlogin 13");
+
             String strCharge = "NO";
 
             Element elDescription = doc.createElement("LOGIN_RESPONSE_DESCRIPTION");
@@ -557,6 +569,7 @@ public class MAPPAPI {
                 elMemberData.setAttribute("GENDER", "MALE");
                 elData.appendChild(elMemberData);
             }
+            System.out.println("userlogin 14");
 
             generateResponseMSGNode(doc, elData, theMAPPRequest, enResponseAction, enResponseStatus, strCharge, strTitle, enDataType);
 
@@ -4334,6 +4347,7 @@ public class MAPPAPI {
                 String strPaybillNo =  configXPath.evaluate("PAYBILL_NO", ndRequestMSG).trim();
                 String strPaybillName =  configXPath.evaluate("PAYBILL_NAME", ndRequestMSG).trim();
                 String strBillAccountNumber = configXPath.evaluate("BILL_ACCOUNT_NO", ndRequestMSG).trim();
+                String strPaymentType = configXPath.evaluate("PAYMENT_TYPE", ndRequestMSG).trim();  //BILL_PAYMENT/TILL_PAYMENT
                 String strAmount = configXPath.evaluate("AMOUNT", ndRequestMSG).trim();
                 String strMemberName = getUserFullName(theMAPPRequest, strUsername);
 
@@ -4374,8 +4388,11 @@ public class MAPPAPI {
 
                     long getProductID = Long.parseLong(pesaParam.getProductId());
                     int intPriority = 200;
-                    String strCategory = "BILL_PAYMENT";
-                    String strAPICategory = "BILL_PAYMENT";
+                 /*   String strCategory = "BILL_PAYMENT";
+                    String strAPICategory = "BILL_PAYMENT";*/
+
+                    String strCategory = strPaymentType;
+                    String strAPICategory = strPaymentType;
 
                     String strSenderIdentifier = pesaParam.getSenderIdentifier();
                     String strSenderAccount = pesaParam.getSenderAccount();
@@ -7899,14 +7916,14 @@ public class MAPPAPI {
         theMAPPRequest.setSequence(0);
         theMAPPRequest.setProductID(0);
         theMAPPRequest.setMAPPType(MAPPConstants.MAPPType.MOBILE_BANKING);
-        theMAPPRequest.setAction("ACCOUNT_BALANCE");
+        theMAPPRequest.setAction("PAYMENT_RECEIVER_HAKIKISHA");
         theMAPPRequest.setVersion("1.00");
         theMAPPRequest.setDateCreated("");
         theMAPPRequest.setIntegrityHash(UUID.randomUUID().toString());
 
-     /*   String strRequestBody = """
+      /*  String strRequestBody = """
                 <MESSAGES>
-                <MSG ACTION="GET_MERCHANT_PRODUCTS" PARAMETERS_VERSION="1.20019" PRODUCT_ID="1" SEQ="30" SERVER_ID="100201" SESSION_ID="293516969" SESSION_KEY="f0733750-d88f-41f8-9047-a467b89610c5" TRACE_ID="81b7ebca-ffa0-469b-b867-8a10efdfdde6" TYPE="MOBILE_BANKING">
+                <MSG ACTION="PAYMENT_RECEIVER_HAKIKISHA" PARAMETERS_VERSION="1.20019" PRODUCT_ID="1" SEQ="30" SERVER_ID="100201" SESSION_ID="293516969" SESSION_KEY="f0733750-d88f-41f8-9047-a467b89610c5" TRACE_ID="81b7ebca-ffa0-469b-b867-8a10efdfdde6" TYPE="MOBILE_BANKING">
                 <LOAN_PRODUCT_ID>709</LOAN_PRODUCT_ID>
                 <MERCHANT_ID>0052117</MERCHANT_ID>
                 <PAGINATION PAGE="1" PAGE_COUNT="10"/>
@@ -7980,6 +7997,7 @@ public class MAPPAPI {
             long lnSessionID = theMAPPRequest.getSessionID();
 
             Node ndRequestMSG = theMAPPRequest.getMSG();
+            printXmlFromNode(ndRequestMSG);
 
             String strService = configXPath.evaluate("SERVICE", ndRequestMSG).trim();
             String strIdentifierType = configXPath.evaluate("IDENTIFIER/@TYPE", ndRequestMSG).trim();
