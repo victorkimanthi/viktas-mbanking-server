@@ -207,7 +207,6 @@ public class MAPPAPI {
             }.getClass().getEnclosingMethod().getName() + "()");
 
             XPath configXPath = XPathFactory.newInstance().newXPath();
-            System.out.println("userlogin 1");
             //Request
             String strUsername = theMAPPRequest.getUsername();
             String strPassword = theMAPPRequest.getPassword();
@@ -215,17 +214,14 @@ public class MAPPAPI {
             String strMessagesVersion = theMAPPRequest.getMessagesVersion();
             String strAppID = theMAPPRequest.getAppID();
 
-            System.out.println("userlogin 2");
             //System.out.println(strAppID);
             Node ndRequestMSG = theMAPPRequest.getMSG();
             printXmlFromNode(ndRequestMSG);
 
-            System.out.println("userlogin 3");
             String strNotificationID = configXPath.evaluate("NOTIFICATION_ID", ndRequestMSG).trim();
             if (theOTPType == MAPPAPIConstants.OTP_TYPE.TRANSACTIONAL) {
                 strPassword = configXPath.evaluate("PASSWORD", ndRequestMSG).trim();
             }
-            System.out.println("userlogin 4");
             boolean blOTPVerificationRequired = checkOTPRequirement(theMAPPRequest, MAPPAPIConstants.OTP_CHECK_STAGE.GENERATION).isEnabled();
 
             DocumentBuilderFactory docFactory = DocumentBuilderFactory.newInstance();
@@ -243,12 +239,10 @@ public class MAPPAPI {
             MAPPConstants.ResponseAction enResponseAction;
             MAPPConstants.ResponseStatus enResponseStatus;
 
-            System.out.println("userlogin 5");
             boolean isUSSD = false;
             String strLoginStatus = "ERROR";
             String strLoginAttemptMessage = "Sorry, this service is not available at the moment. Please try again later. If the problem persist kindly contact us for assistance.";
 
-            System.out.println("userlogin 6");
             Element elData = doc.createElement("DATA");
 
             //2. CHECK IF MOBILE BANKING APP IS LATEST VERSION  -- start
@@ -257,14 +251,12 @@ public class MAPPAPI {
 
 //            String strCorrectMAPPVersion = XmlUtils.getTagValue(docSettingsXML, "/MBANKING_SERVICES/@MAPP_VERSION");
             String strCorrectMAPPVersion = "1512352";
-            System.out.println("userlogin 7");
 
             if (!strMAPPVersionFromUser.matches("\\d+")) {
                 strMAPPVersionFromUser = "0";
             }
 
             int intMAPPVersionFromUser;
-            System.out.println("userlogin 8");
 
             try {
                 intMAPPVersionFromUser = Integer.parseInt(strMAPPVersionFromUser);
@@ -272,8 +264,9 @@ public class MAPPAPI {
                 intMAPPVersionFromUser = 0;
             }
 
-            System.out.println("userlogin 9");
-            if (intMAPPVersionFromUser < Integer.parseInt(strCorrectMAPPVersion)) {
+
+            /// CHECK MOBILE APP VERSION
+        /*    if (intMAPPVersionFromUser < Integer.parseInt(strCorrectMAPPVersion)) {
 
                 strTitle = AppConstants.strMobileBankingName + " Update";
 //                strDescription = "A new version of " + AppConstants.strMobileBankingName + " has been released. Please update on Play Store or App Store before proceeding or dial *633# to access mobile banking services.";
@@ -285,14 +278,11 @@ public class MAPPAPI {
                 generateResponseMSGNode(doc, elData, theMAPPRequest, UPGRADE, ERROR, "", strTitle, enDataType);
                 Node ndResponseMSG = doc.getElementsByTagName("MSG").item(0);
                 return setMAPPResponse(ndResponseMSG, theMAPPRequest);
-            }
+            }*/
             //2. CHECK IF MOBILE BANKING APP IS LATEST VERSION  -- end
-            System.out.println("userlogin 10");
 
             HashMap<String,String> hmLoginRVal = CBSAPI.userLogin(getTraceID(theMAPPRequest), "MSISDN", strUsername, strPassword,"APP_ID", strAppID);
 
-            System.out.println("hmLoginRVal:"+hmLoginRVal);
-            System.out.println("userlogin 11!");
             if (!hmLoginRVal.isEmpty()) {
                 strLoginStatus = hmLoginRVal.get("login_status");
                 strDbLoginActionValidDate = hmLoginRVal.get("auth_action_valid_date");
@@ -400,7 +390,6 @@ public class MAPPAPI {
                 }
             }
 
-            System.out.println("userlogin 12");
 //            Element elData = doc.createElement("DATA");
 
             boolean blLoginSuccessful = false;

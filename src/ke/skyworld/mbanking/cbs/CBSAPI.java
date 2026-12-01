@@ -178,6 +178,8 @@ public class CBSAPI {
 
 			 */
 
+        System.out.println("Here login 1");
+
         HashMap<String,String> hmRVal = new HashMap<>();
 
         hmRVal.put("login_status", "ERROR");
@@ -200,9 +202,11 @@ public class CBSAPI {
 
             String strJSONRequest = jsonRequest.toString();
             String strJSONResponse = MBankingAPIUtils.jsonHttpsPost(strJSONRequest);
+            System.out.println("Here login 2");
 
             JSONObject jsonResponse = null;
             if(strJSONResponse!=null){
+                System.out.println("Here login 3");
                 try {
                     jsonResponse = new JSONObject(strJSONResponse);
                     String strLoginStatus = String.valueOf(jsonResponse.get("login_status"));
@@ -216,12 +220,15 @@ public class CBSAPI {
                         hmRVal.put("auth_action_valid_date", strAuthActionValidDate);
                     }
 
+                    System.out.println("Here login 4");
                 }catch (Exception e){
                     System.out.println("CBSAPI.userLogin(): Error converting String to JSON");
                 }
             }else {
+                System.out.println("Here login 5");
                 System.out.println("Received NULL Response");
             }
+            System.out.println("Here login 6");
 
         }catch (Exception e){
             System.out.println("CBSAPI.userLogin(): " + e.getMessage());
